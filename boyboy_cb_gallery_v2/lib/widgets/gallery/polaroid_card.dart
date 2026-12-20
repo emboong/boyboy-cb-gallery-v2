@@ -14,7 +14,7 @@ class PolaroidCard extends StatefulWidget {
     super.key,
     required this.imagePath,
     required this.message,
-    required this.created,
+    required this.memoryDate,
     required this.onTap,
     required this.tapeColor,
     this.heroTag,
@@ -24,7 +24,7 @@ class PolaroidCard extends StatefulWidget {
 
   final String imagePath;
   final String message;
-  final DateTime created;
+  final DateTime memoryDate;
   final VoidCallback onTap;
   final Color tapeColor;
   final String? heroTag;
@@ -139,7 +139,7 @@ class _PolaroidCardState extends State<PolaroidCard> {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            shortDate(widget.created).toUpperCase(),
+                            shortDate(widget.memoryDate).toUpperCase(),
                             style: GoogleFonts.quicksand(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w700,

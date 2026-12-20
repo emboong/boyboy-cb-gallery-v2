@@ -130,11 +130,11 @@ class _StatsRow extends StatelessWidget {
       label = 'our story starts here';
     } else {
       final oldest = items.reduce(
-        (a, b) => a.createdAt.isBefore(b.createdAt) ? a : b,
+        (a, b) => a.memoryDate.isBefore(b.memoryDate) ? a : b,
       );
       final count = items.length;
       label = '${count == 1 ? '1 moment' : '$count moments'}'
-          ' · since ${monthYear(oldest.createdAt)}';
+          ' · since ${monthYear(oldest.memoryDate)}';
     }
 
     return Wrap(

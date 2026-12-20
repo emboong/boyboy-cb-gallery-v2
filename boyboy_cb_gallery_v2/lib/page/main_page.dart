@@ -84,18 +84,22 @@ class _MainPageState extends State<MainPage> {
         : items
             .where((item) => item.message.toLowerCase().contains(query))
             .toList();
-    filtered.sort(
-      (a, b) => _newestFirst
-          ? b.createdAt.compareTo(a.createdAt)
-          : a.createdAt.compareTo(b.createdAt),
-    );
+    filtered.sort((a, b) {
+      final byDate = _newestFirst
+          ? b.memoryDate.compareTo(a.memoryDate)
+          : a.memoryDate.compareTo(b.memoryDate);
+      if (byDate != 0) return byDate;
+      return _newestFirst
+          ? b.addedAt.compareTo(a.addedAt)
+          : a.addedAt.compareTo(b.addedAt);
+    });
     return filtered;
   }
 
   List<_Chapter> _chapters(List<GalleryItem> items) {
     final chapters = <_Chapter>[];
     for (final item in items) {
-      final label = monthYear(item.createdAt);
+      final label = monthYear(item.memoryDate);
       if (chapters.isEmpty || chapters.last.label != label) {
         chapters.add(_Chapter(label));
       }
@@ -111,12 +115,20 @@ class _MainPageState extends State<MainPage> {
     return heights[index % heights.length];
   }
 
-  void _openViewer(BuildContext context, List<GalleryItem> items, int index) {
+  void _openViewer(
+    BuildContext context,
+    GalleryController controller,
+    List<GalleryItem> items,
+    int index,
+  ) {
     if (index < 0 || items.isEmpty) return;
     Navigator.of(context).push(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) =>
-            ImageViewerPage(items: items, initialIndex: index),
+        pageBuilder: (_, __, ___) => ImageViewerPage(
+          items: items,
+          initialIndex: index,
+          controller: controller,
+        ),
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
         transitionDuration: const Duration(milliseconds: 280),
@@ -214,7 +226,7 @@ class _MainPageState extends State<MainPage> {
                                 child: FeaturedMemory(
                                   item: featured,
                                   onTap: () =>
-                                      _openViewer(context, visible, 0),
+                                      _openViewer(context, ctrl, visible, 0),
                                 ),
                               ),
                             ),
@@ -246,7 +258,7 @@ class _MainPageState extends State<MainPage> {
                                   child: PolaroidCard(
                                     imagePath: item.imageUrl,
                                     message: item.message,
-                                    created: item.createdAt,
+                                    memoryDate: item.memoryDate,
                                     heroTag: item.id,
                                     tapeColor: AppColors.tapeColors[
                                         index % AppColors.tapeColors.length],
@@ -255,6 +267,7 @@ class _MainPageState extends State<MainPage> {
                                         _imageHeight(index, columns),
                                     onTap: () => _openViewer(
                                       context,
+                                      ctrl,
                                       visible,
                                       visible.indexOf(item),
                                     ),

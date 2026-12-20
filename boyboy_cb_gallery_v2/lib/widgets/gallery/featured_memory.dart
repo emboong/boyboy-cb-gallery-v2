@@ -70,7 +70,7 @@ class FeaturedMemory extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    dateTimeLabel(item.createdAt),
+                    shortDate(item.memoryDate),
                     style: GoogleFonts.quicksand(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,

@@ -35,6 +35,17 @@ class AppTheme {
         selectionColor: AppColors.blush.withValues(alpha: 0.35),
         selectionHandleColor: AppColors.blushDeep,
       ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: AppColors.paper,
+        headerBackgroundColor: AppColors.ink,
+        headerForegroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        todayForegroundColor:
+            const WidgetStatePropertyAll(AppColors.blushDeep),
+        todayBorder: const BorderSide(color: AppColors.blushDeep),
+      ),
       textTheme: body
           .copyWith(
             displayLarge: display.displayLarge,

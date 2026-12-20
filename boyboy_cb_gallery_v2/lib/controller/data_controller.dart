@@ -1,8 +1,10 @@
 import 'dart:io' as io;
+
+import 'package:appwrite/appwrite.dart';
 import 'package:boyboy_cb_gallery_v2/connection/db_connect.dart';
 import 'package:boyboy_cb_gallery_v2/model/data_model.dart';
+import 'package:boyboy_cb_gallery_v2/utils/formats.dart';
 import 'package:flutter/foundation.dart';
-import 'package:appwrite/appwrite.dart';
 
 class GalleryController extends ChangeNotifier {
   // Appwrite clients
@@ -16,8 +18,6 @@ class GalleryController extends ChangeNotifier {
   bool _loading = false;
   bool get loading => _loading;
 
-  // Static counter for generating unique IDs
-
   GalleryController() {
     _client = Client()
       ..setEndpoint(AppwriteConfig.endpoint)
@@ -26,8 +26,32 @@ class GalleryController extends ChangeNotifier {
     _storage = Storage(_client);
   }
 
+  DateTime get _today => dateOnly(DateTime.now());
+
+  /// Stores the memory day at noon UTC so the calendar date is stable
+  /// across timezones.
+  String _encodeMemoryDate(DateTime date) =>
+      DateTime.utc(date.year, date.month, date.day, 12).toIso8601String();
+
+  /// Reads the memory day from the `date` attribute.
+  ///
+  /// Legacy documents stored local wall-clock time as UTC; using the UTC
+  /// calendar components preserves their original day. New documents store
+  /// the selected day at noon UTC, which decodes to the same calendar day.
+  DateTime _decodeMemoryDate(String? raw, String createdAtIso) {
+    final parsed = DateTime.tryParse(raw ?? '');
+    final fallback =
+        DateTime.tryParse(createdAtIso)?.toLocal() ?? DateTime.now();
+    return dateOnly(parsed ?? fallback);
+  }
+
+  void _validateMemoryDate(DateTime date) {
+    if (date.isAfter(_today)) {
+      throw Exception('A memory date cannot be in the future');
+    }
+  }
+
   /// Helper to build a public View URL for a file.
-  /// Tries multiple URL formats to find one that works.
   String _buildFileViewUrl(String fileId) {
     // Keep /v1. Only trim trailing slash.
     final ep = AppwriteConfig.endpoint.replaceFirst(RegExp(r'/$'), '');
@@ -70,17 +94,19 @@ class GalleryController extends ChangeNotifier {
 
           debugPrint('Generated image URL: $url');
 
-          // Prefer Appwrite's $createdAt (true UTC) over the legacy `date`
-          // attribute, which stored local wall-clock time as UTC and would
-          // shift displayed times by the local timezone offset.
-          final created =
+          final memoryDate = _decodeMemoryDate(
+            d.data['date'] as String?,
+            d.$createdAt,
+          );
+          final addedAt =
               DateTime.tryParse(d.$createdAt)?.toLocal() ?? DateTime.now();
 
           return GalleryItem(
             id: d.$id, // This is the document ID from Appwrite
             imageUrl: url,
             message: d.data['message'] as String? ?? '',
-            createdAt: created,
+            memoryDate: memoryDate,
+            addedAt: addedAt,
           );
         }));
 
@@ -103,10 +129,12 @@ class GalleryController extends ChangeNotifier {
   /// Creates: 1) file in Storage  2) document in Database  3) refresh list
   Future<void> addItem({
     required String message,
+    required DateTime memoryDate,
     io.File? imageFile,
     Uint8List? imageBytes,
     String? filename,
   }) async {
+    final date = dateOnly(memoryDate);
     _loading = true;
     notifyListeners();
 
@@ -115,6 +143,7 @@ class GalleryController extends ChangeNotifier {
       if (message.trim().isEmpty) {
         throw Exception('Message cannot be empty');
       }
+      _validateMemoryDate(date);
 
       if (imageFile == null && imageBytes == null) {
         throw Exception('Image file or bytes must be provided');
@@ -122,6 +151,7 @@ class GalleryController extends ChangeNotifier {
 
       debugPrint('Starting addItem process...');
       debugPrint('Message: $message');
+      debugPrint('Memory date: $date');
       debugPrint('ImageFile: ${imageFile?.path}');
       debugPrint('ImageBytes: ${imageBytes?.length} bytes');
       debugPrint('Filename: $filename');
@@ -134,8 +164,7 @@ class GalleryController extends ChangeNotifier {
             )
           : InputFile.fromPath(
               path: imageFile.path,
-              filename:
-                  filename ?? imageFile.uri.pathSegments.last, // nice to have
+              filename: filename ?? imageFile.uri.pathSegments.last,
             );
 
       debugPrint('Created InputFile: ${inputFile.filename}');
@@ -155,14 +184,12 @@ class GalleryController extends ChangeNotifier {
       final document = await _db.createDocument(
         databaseId: AppwriteConfig.databaseId,
         collectionId: AppwriteConfig.collectionId,
-        documentId:
-            documentId.toString(), // Convert to string for documentId parameter
+        documentId: documentId,
         data: {
-          'id': documentId, // This will be a unique 32-bit integer
+          'id': documentId,
           'message': message,
-          'image':
-              file.$id, // Changed from 'imageId' to 'image' to match schema
-          'date': DateTime.now().toUtc().toIso8601String(),
+          'image': file.$id,
+          'date': _encodeMemoryDate(date),
         },
       );
       debugPrint('Document created successfully: ${document.$id}');
@@ -174,61 +201,95 @@ class GalleryController extends ChangeNotifier {
     } catch (e) {
       debugPrint('addItem error: $e');
       debugPrint('Error type: ${e.runtimeType}');
-
-      String userFriendlyMessage = 'An error occurred while adding the item';
-
       if (e is AppwriteException) {
         debugPrint('Appwrite error code: ${e.code}');
         debugPrint('Appwrite error message: ${e.message}');
         debugPrint('Appwrite error response: ${e.response}');
-
-        // Provide user-friendly error messages
-        switch (e.code) {
-          case 400:
-            userFriendlyMessage =
-                'Document structure error. Please check your Appwrite collection schema.';
-            break;
-          case 401:
-            userFriendlyMessage =
-                'Authentication failed. Please check your Appwrite configuration.';
-            break;
-          case 403:
-            userFriendlyMessage =
-                'Permission denied. Please check collection and bucket permissions in Appwrite console.';
-            break;
-          case 404:
-            userFriendlyMessage =
-                'Database, collection, or bucket not found. Please verify your Appwrite configuration.';
-            break;
-          case 409:
-            userFriendlyMessage =
-                'A document with this ID already exists. Please try again.';
-            break;
-          case 413:
-            userFriendlyMessage =
-                'File is too large. Please choose a smaller image.';
-            break;
-          case 429:
-            userFriendlyMessage =
-                'Too many requests. Please wait a moment and try again.';
-            break;
-          default:
-            userFriendlyMessage = 'Appwrite error: ${e.message}';
-        }
-      } else if (e.toString().contains('permission')) {
-        userFriendlyMessage =
-            'Permission denied. Please check your Appwrite collection and bucket permissions.';
-      } else if (e.toString().contains('network')) {
-        userFriendlyMessage =
-            'Network error. Please check your internet connection and try again.';
       }
-
-      // Create a custom exception with user-friendly message
-      throw Exception(userFriendlyMessage);
+      throw Exception(_friendlyMessage(e));
     } finally {
       _loading = false;
       notifyListeners();
     }
+  }
+
+  /// Updates the message and memory date of an existing document.
+  Future<void> updateItem({
+    required GalleryItem item,
+    required String message,
+    required DateTime memoryDate,
+  }) async {
+    final date = dateOnly(memoryDate);
+    _loading = true;
+    notifyListeners();
+
+    try {
+      if (message.trim().isEmpty) {
+        throw Exception('Message cannot be empty');
+      }
+      _validateMemoryDate(date);
+
+      debugPrint('Updating document ${item.id}...');
+      await _db.updateDocument(
+        databaseId: AppwriteConfig.databaseId,
+        collectionId: AppwriteConfig.collectionId,
+        documentId: item.id,
+        data: {
+          'message': message.trim(),
+          'date': _encodeMemoryDate(date),
+        },
+      );
+      debugPrint('Document updated successfully');
+
+      await loadItems();
+    } catch (e) {
+      debugPrint('updateItem error: $e');
+      debugPrint('Error type: ${e.runtimeType}');
+      if (e is AppwriteException) {
+        debugPrint('Appwrite error code: ${e.code}');
+        debugPrint('Appwrite error message: ${e.message}');
+      }
+      throw Exception(_friendlyMessage(e));
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
+  String _friendlyMessage(Object error) {
+    if (error is AppwriteException) {
+      switch (error.code) {
+        case 400:
+          return 'Document structure error. Please check your Appwrite collection schema.';
+        case 401:
+          return 'Authentication failed. Please check your Appwrite configuration.';
+        case 403:
+          return 'Permission denied. Make sure the collection allows create/update for guests in Appwrite.';
+        case 404:
+          return 'Database, collection, or bucket not found. Please verify your Appwrite configuration.';
+        case 409:
+          return 'A document with this ID already exists. Please try again.';
+        case 413:
+          return 'File is too large. Please choose a smaller image.';
+        case 429:
+          return 'Too many requests. Please wait a moment and try again.';
+        default:
+          return 'Appwrite error: ${error.message}';
+      }
+    }
+
+    final text = error.toString();
+    if (text.contains('permission')) {
+      return 'Permission denied. Make sure the collection allows create/update for guests in Appwrite.';
+    }
+    if (text.contains('network')) {
+      return 'Network error. Please check your internet connection and try again.';
+    }
+    const prefix = 'Exception: ';
+    if (text.startsWith(prefix)) {
+      return text.substring(prefix.length);
+    }
+    return 'An error occurred while saving the memory';
   }
 
   /// Optional: delete an item (if you add a delete button later)

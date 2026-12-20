@@ -28,21 +28,17 @@ const List<String> _monthsShort = [
   'Dec',
 ];
 
+/// Strips the time part, keeping only the calendar day.
+DateTime dateOnly(DateTime value) =>
+    DateTime(value.year, value.month, value.day);
+
+/// Whether two dates fall on the same calendar day.
+bool isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
 /// "September 2025"
 String monthYear(DateTime date) => '${_months[date.month - 1]} ${date.year}';
 
 /// "Sep 20, 2025"
 String shortDate(DateTime date) =>
     '${_monthsShort[date.month - 1]} ${date.day}, ${date.year}';
-
-/// "8:29 PM"
-String clockLabel(DateTime date) {
-  final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
-  final minute = date.minute.toString().padLeft(2, '0');
-  final suffix = date.hour < 12 ? 'AM' : 'PM';
-  return '$hour:$minute $suffix';
-}
-
-/// "Sep 20, 2025 · 8:29 PM"
-String dateTimeLabel(DateTime date) =>
-    '${shortDate(date)} · ${clockLabel(date)}';

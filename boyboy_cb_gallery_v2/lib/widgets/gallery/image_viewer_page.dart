@@ -4,19 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../controller/data_controller.dart';
 import '../../model/data_model.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/formats.dart';
+import 'fab.dart';
 
-/// Swipeable full-screen memory viewer with keyboard navigation.
+/// Swipeable full-screen memory viewer with keyboard navigation and editing.
 class ImageViewerPage extends StatefulWidget {
   const ImageViewerPage({
     super.key,
     required this.items,
+    required this.controller,
     this.initialIndex = 0,
   });
 
   final List<GalleryItem> items;
+  final GalleryController controller;
   final int initialIndex;
 
   @override
@@ -25,12 +29,14 @@ class ImageViewerPage extends StatefulWidget {
 
 class _ImageViewerPageState extends State<ImageViewerPage> {
   late final PageController _controller;
+  late final List<GalleryItem> _items;
   late int _index;
 
   @override
   void initState() {
     super.initState();
-    final last = widget.items.isEmpty ? 0 : widget.items.length - 1;
+    _items = List<GalleryItem>.of(widget.items);
+    final last = _items.isEmpty ? 0 : _items.length - 1;
     _index = widget.initialIndex.clamp(0, last);
     _controller = PageController(initialPage: _index);
   }
@@ -42,12 +48,27 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
   }
 
   void _goTo(int index) {
-    if (index < 0 || index >= widget.items.length) return;
+    if (index < 0 || index >= _items.length) return;
     _controller.animateToPage(
       index,
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
     );
+  }
+
+  Future<void> _editCurrent() async {
+    final item = _items[_index];
+    final saved = await showAddMemorySheet(
+      context,
+      widget.controller,
+      existing: item,
+    );
+    if (saved != true || !mounted) return;
+
+    final matches =
+        widget.controller.items.where((e) => e.id == item.id).toList();
+    if (matches.isEmpty) return;
+    setState(() => _items[_index] = matches.first);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -70,15 +91,14 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final items = widget.items;
     final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    if (items.isEmpty) {
+    if (_items.isEmpty) {
       return const Scaffold(backgroundColor: Color(0xFF241820));
     }
 
-    final item = items[_index];
+    final item = _items[_index];
 
     return Scaffold(
       backgroundColor: const Color(0xFF241820),
@@ -99,9 +119,9 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
               PageView.builder(
                 controller: _controller,
                 onPageChanged: (index) => setState(() => _index = index),
-                itemCount: items.length,
+                itemCount: _items.length,
                 itemBuilder: (context, index) =>
-                    _ViewerImage(item: items[index]),
+                    _ViewerImage(item: _items[index]),
               ),
               if (_index > 0)
                 Positioned(
@@ -115,7 +135,7 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
                     ),
                   ),
                 ),
-              if (_index < items.length - 1)
+              if (_index < _items.length - 1)
                 Positioned(
                   right: 14,
                   top: 0,
@@ -127,6 +147,15 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
                     ),
                   ),
                 ),
+              Positioned(
+                top: topInset + 12,
+                left: 16,
+                child: _RoundButton(
+                  icon: Icons.edit_outlined,
+                  tooltip: 'edit this memory',
+                  onTap: _editCurrent,
+                ),
+              ),
               Positioned(
                 top: topInset + 12,
                 right: 16,
@@ -148,7 +177,7 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
                         key: ValueKey(item.id),
                         item: item,
                         index: _index + 1,
-                        total: items.length,
+                        total: _items.length,
                       ),
                     ),
                   ),
@@ -247,7 +276,7 @@ class _CaptionCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                dateTimeLabel(item.createdAt),
+                shortDate(item.memoryDate),
                 style: GoogleFonts.quicksand(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -272,14 +301,15 @@ class _CaptionCard extends StatelessWidget {
 }
 
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.onTap});
+  const _RoundButton({required this.icon, required this.onTap, this.tooltip});
 
   final IconData icon;
   final VoidCallback onTap;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final button = Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
@@ -296,6 +326,8 @@ class _RoundButton extends StatelessWidget {
         ),
       ),
     );
+    if (tooltip == null) return button;
+    return Tooltip(message: tooltip!, child: button);
   }
 }
 
