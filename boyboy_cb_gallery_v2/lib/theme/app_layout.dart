@@ -6,6 +6,7 @@ class AppLayout {
 
   static const double compactMax = 600;
   static const double expandedMin = 1024;
+  static const double contentMaxWidth = 1200;
 
   static double screenWidth(BuildContext context) =>
       MediaQuery.sizeOf(context).width;
@@ -21,12 +22,21 @@ class AppLayout {
   static bool isExpanded(BuildContext context) =>
       screenWidth(context) >= expandedMin;
 
-  static double horizontalPadding(BuildContext context) =>
-      isCompact(context) ? 16 : 24;
+  /// Below this width the gallery uses a FAB and a compact top bar.
+  static bool usesFloatingAdd(BuildContext context) =>
+      screenWidth(context) < 720;
+
+  /// Gutter that keeps content centered at [contentMaxWidth].
+  static double sidePadding(BuildContext context) {
+    final w = screenWidth(context);
+    final base = w < compactMax ? 20.0 : 32.0;
+    final centered = (w - contentMaxWidth) / 2;
+    return centered > base ? centered : base;
+  }
 
   static int gridColumns(double width) {
-    if (width >= expandedMin) return 3;
-    if (width >= compactMax) return 2;
+    if (width >= 1100) return 3;
+    if (width >= 700) return 2;
     return 1;
   }
 }

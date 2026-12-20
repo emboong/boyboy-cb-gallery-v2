@@ -1,19 +1,66 @@
-import 'package:boyboy_cb_gallery_v2/theme/app_colors.dart';
-import 'package:boyboy_cb_gallery_v2/theme/app_layout.dart';
-import 'package:boyboy_cb_gallery_v2/widgets/common/cute_background.dart';
-import 'package:boyboy_cb_gallery_v2/widgets/common/entrance.dart';
-import 'package:boyboy_cb_gallery_v2/widgets/landing/landing_description.dart';
-import 'package:boyboy_cb_gallery_v2/widgets/landing/landing_title.dart';
-import 'package:boyboy_cb_gallery_v2/widgets/landing/welcome_button.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+import '../controller/data_controller.dart';
+import '../model/data_model.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
+import '../utils/formats.dart';
+import '../widgets/common/doodles.dart';
+import '../widgets/common/entrance.dart';
+import '../widgets/common/paper_background.dart';
+import '../widgets/landing/landing_description.dart';
+import '../widgets/landing/landing_title.dart';
+import '../widgets/landing/photo_collage.dart';
+import '../widgets/landing/welcome_button.dart';
 
 class LandingPage extends StatelessWidget {
   const LandingPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final ctrl = context.watch<GalleryController>();
+    final items = ctrl.items;
+    final width = AppLayout.screenWidth(context);
+    final wide = width >= 900;
+    final collageHeight = wide
+        ? (MediaQuery.sizeOf(context).height * 0.66).clamp(420.0, 600.0)
+        : 330.0;
+
+    final textColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const FadeSlideIn(child: LandingTitle()),
+        const SizedBox(height: 22),
+        SizedBox(
+          width: wide ? 420 : 520,
+          child: const FadeSlideIn(
+            delay: Duration(milliseconds: 130),
+            child: LandingDescription(),
+          ),
+        ),
+        const SizedBox(height: 34),
+        const FadeSlideIn(
+          delay: Duration(milliseconds: 260),
+          child: WelcomeButton(),
+        ),
+        const SizedBox(height: 26),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 380),
+          child: _StatsRow(items: items),
+        ),
+        const SizedBox(height: 34),
+        const FadeSlideIn(
+          delay: Duration(milliseconds: 460),
+          child: _FooterNote(),
+        ),
+      ],
+    );
+
     return Scaffold(
-      body: CuteBackground(
+      body: PaperBackground(
         animate: true,
         child: SafeArea(
           child: LayoutBuilder(
@@ -21,50 +68,42 @@ class LandingPage extends StatelessWidget {
               return SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppLayout.horizontalPadding(context),
-                      vertical: 32,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const FadeSlideIn(child: LandingTitle()),
-                            const SizedBox(height: 20),
-                            const FadeSlideIn(
-                              delay: Duration(milliseconds: 150),
-                              child: LandingDescription(),
-                            ),
-                            const SizedBox(height: 44),
-                            const FadeSlideIn(
-                              delay: Duration(milliseconds: 300),
-                              child: WelcomeButton(),
-                            ),
-                            const SizedBox(height: 48),
-                            FadeSlideIn(
-                              delay: const Duration(milliseconds: 450),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppLayout.contentMaxWidth,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppLayout.sidePadding(context),
+                          vertical: wide ? 40 : 28,
+                        ),
+                        child: wide
+                            ? Row(
                                 children: [
-                                  const Icon(Icons.favorite,
-                                      size: 12, color: AppColors.rose),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Made with love for our little gallery',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: AppColors.inkSoft
-                                          .withValues(alpha: 0.9),
+                                  Expanded(flex: 5, child: textColumn),
+                                  const SizedBox(width: 48),
+                                  Expanded(
+                                    flex: 6,
+                                    child: SizedBox(
+                                      height: collageHeight,
+                                      child: PhotoCollage(items: items),
                                     ),
                                   ),
                                 ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  textColumn,
+                                  const SizedBox(height: 36),
+                                  SizedBox(
+                                    height: collageHeight,
+                                    width: double.infinity,
+                                    child: PhotoCollage(items: items),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),
@@ -74,6 +113,66 @@ class LandingPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.items});
+
+  final List<GalleryItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final String label;
+    if (items.isEmpty) {
+      label = 'our story starts here';
+    } else {
+      final oldest = items.reduce(
+        (a, b) => a.createdAt.isBefore(b.createdAt) ? a : b,
+      );
+      final count = items.length;
+      label = '${count == 1 ? '1 moment' : '$count moments'}'
+          ' · since ${monthYear(oldest.createdAt)}';
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.favorite, size: 13, color: AppColors.blushDeep),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: GoogleFonts.quicksand(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.5,
+            color: AppColors.inkSoft,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FooterNote extends StatelessWidget {
+  const _FooterNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const HeartDoodle(size: 16, color: AppColors.blushDeep),
+        const SizedBox(width: 8),
+        Text(
+          'made with love, just for us',
+          style: GoogleFonts.caveat(
+            fontSize: 18,
+            color: AppColors.inkFaint,
+          ),
+        ),
+      ],
     );
   }
 }

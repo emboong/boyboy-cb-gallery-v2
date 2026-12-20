@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../theme/app_colors.dart';
 
-/// Short cute tagline under the landing title.
+/// Short warm tagline under the landing headline.
 class LandingDescription extends StatelessWidget {
   const LandingDescription({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Text(
-      'Post your magical and most memorable photos together!',
-      textAlign: TextAlign.center,
-      style: theme.textTheme.bodyLarge?.copyWith(
-        fontSize: 16,
+      'A tiny corner of the internet for Boyboy & CB — every silly date, '
+      'every ordinary Tuesday, kept somewhere safe.',
+      style: GoogleFonts.quicksand(
+        fontSize: 15.5,
+        height: 1.65,
+        fontWeight: FontWeight.w500,
         color: AppColors.inkSoft,
       ),
     );

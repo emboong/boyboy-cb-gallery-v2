@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../../page/main_page.dart';
-import '../../widgets/common/gradient_button.dart';
+import '../common/pill_button.dart';
 
-/// The big "enter" button that leads to the gallery.
+/// The big "enter" button that leads to the scrapbook.
 class WelcomeButton extends StatelessWidget {
   const WelcomeButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GradientButton(
+    return PillButton(
       onPressed: () {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const MainPage()),
         );
       },
-      label: 'Lezgow!',
-      icon: Icons.auto_awesome,
+      label: 'open the scrapbook',
+      trailingIcon: Icons.arrow_forward_rounded,
       height: 56,
     );
   }

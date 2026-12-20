@@ -1,41 +1,26 @@
 import 'package:flutter/material.dart';
 
-/// Central palette for the "Sweet Moments" design system.
+/// Warm "sunlit scrapbook" palette: paper, blush, butter and sage.
 class AppColors {
   AppColors._();
 
-  // Brand pinks
-  static const Color blush = Color(0xFFFF8FAB);
-  static const Color rose = Color(0xFFFF6EC7);
-  static const Color peach = Color(0xFFFFB3CD);
+  // Paper
+  static const Color paper = Color(0xFFFFF9F2);
+  static const Color paperDeep = Color(0xFFF6EBDD);
+  static const Color paperLine = Color(0xFFEADCCB);
 
-  // Soft supporting colors
-  static const Color lavender = Color(0xFFC7B8FF);
-  static const Color lilac = Color(0xFFE9E2FF);
-  static const Color mint = Color(0xFFBFF0DC);
-  static const Color butter = Color(0xFFFFE7A8);
+  // Sweet accents
+  static const Color blush = Color(0xFFF3A6B8);
+  static const Color blushDeep = Color(0xFFE8879E);
+  static const Color butter = Color(0xFFF7DFA5);
+  static const Color sage = Color(0xFFBFD8C2);
+  static const Color lilac = Color(0xFFD9C7EA);
 
-  // Surfaces
-  static const Color cream = Color(0xFFFFF5F8);
-  static const Color sheet = Color(0xFFFFFBFC);
-  static const Color card = Color(0xFFFFFFFF);
+  // Ink
+  static const Color ink = Color(0xFF5B3A45);
+  static const Color inkSoft = Color(0xFF8A6A73);
+  static const Color inkFaint = Color(0xFFB79FA6);
 
-  // Text
-  static const Color ink = Color(0xFF5A3A4E);
-  static const Color inkSoft = Color(0xFF93667E);
-  static const Color inkFaint = Color(0xFFB99AA8);
-
-  static const LinearGradient background = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFFFD9E8), Color(0xFFFFB3CD), Color(0xFFD8CCFF)],
-  );
-
-  static const LinearGradient primaryGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFFF8FAB), Color(0xFFC7B8FF)],
-  );
-
-  static const List<Color> accents = [blush, lavender, mint, butter];
+  static const List<Color> tapeColors = [butter, blush, sage, lilac];
+  static const List<Color> accents = [blush, butter, sage, lilac];
 }
