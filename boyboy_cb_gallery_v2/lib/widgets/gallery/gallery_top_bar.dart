@@ -45,9 +45,7 @@ class GalleryTopBar extends StatelessWidget {
           children: [
             Row(
               children: [
-                const _BrandMark(),
                 if (!compact) ...[
-                  const SizedBox(width: 28),
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerLeft,
@@ -119,39 +117,6 @@ class GalleryTopBar extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'B',
-          style: GoogleFonts.fraunces(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: AppColors.ink,
-          ),
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Icon(Icons.favorite, size: 13, color: AppColors.blushDeep),
-        ),
-        Text(
-          'C',
-          style: GoogleFonts.fraunces(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: AppColors.ink,
-          ),
-        ),
-      ],
     );
   }
 }
