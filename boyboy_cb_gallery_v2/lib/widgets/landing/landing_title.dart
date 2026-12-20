@@ -29,8 +29,10 @@ class LandingTitle extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 9,
+          runSpacing: 4,
           children: [
             const TapeStrip(
               color: AppColors.butter,
@@ -38,7 +40,6 @@ class LandingTitle extends StatelessWidget {
               height: 13,
               angle: -4,
             ),
-            const SizedBox(width: 9),
             Text(
               'our little archive · est. 2025',
               style: GoogleFonts.quicksand(

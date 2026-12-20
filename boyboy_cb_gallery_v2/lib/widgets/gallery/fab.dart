@@ -64,122 +64,143 @@ class _AddMemorySheetState extends State<_AddMemorySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final viewInsets = MediaQuery.of(context).viewInsets;
+    final media = MediaQuery.of(context);
+    final bottomInset = media.viewInsets.bottom;
+    final availableHeight =
+        media.size.height - bottomInset - media.padding.top - 12;
 
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              padding: EdgeInsets.only(bottom: viewInsets.bottom),
-              decoration: const BoxDecoration(
-                color: AppColors.paper,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x33000000),
-                    blurRadius: 40,
-                    offset: Offset(0, -8),
-                  ),
-                ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'a new page',
-                        style: GoogleFonts.fraunces(
-                          fontSize: 27,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.ink,
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 560,
+            maxHeight:
+                availableHeight > 0 ? availableHeight : media.size.height,
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.paper,
+                  borderRadius:
+                      BorderRadius.vertical(top: Radius.circular(28)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x33000000),
+                      blurRadius: 40,
+                      offset: Offset(0, -8),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'a new page',
+                                  style: GoogleFonts.fraunces(
+                                    fontSize: 27,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'tell the story behind this photo',
+                                  style: GoogleFonts.caveat(
+                                    fontSize: 19,
+                                    color: AppColors.inkSoft,
+                                  ),
+                                ),
+                                const SizedBox(height: 22),
+                                const _FieldLabel('the story'),
+                                const SizedBox(height: 7),
+                                PaperField(
+                                  child: TextField(
+                                    controller: _msgCtrl,
+                                    maxLength: 300,
+                                    maxLines: 3,
+                                    style: GoogleFonts.quicksand(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.ink,
+                                    ),
+                                    decoration: InputDecoration(
+                                      counterText: '',
+                                      hintText:
+                                          'what made this moment special?',
+                                      hintStyle: GoogleFonts.quicksand(
+                                        fontSize: 14,
+                                        color: AppColors.inkFaint,
+                                      ),
+                                      border: InputBorder.none,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                const _FieldLabel('the photo'),
+                                const SizedBox(height: 8),
+                                _buildPhotoPicker(),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'tell the story behind this photo',
-                        style: GoogleFonts.caveat(
-                          fontSize: 19,
-                          color: AppColors.inkSoft,
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('cancel'),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: PillButton(
+                                onPressed: _save,
+                                label: 'save',
+                                icon: Icons.favorite,
+                                height: 50,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 22),
-                      const _FieldLabel('the story'),
-                      const SizedBox(height: 7),
-                      PaperField(
-                        child: TextField(
-                          controller: _msgCtrl,
-                          maxLength: 300,
-                          maxLines: 3,
-                          style: GoogleFonts.quicksand(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.ink,
-                          ),
-                          decoration: InputDecoration(
-                            counterText: '',
-                            hintText: 'what made this moment special?',
-                            hintStyle: GoogleFonts.quicksand(
-                              fontSize: 14,
-                              color: AppColors.inkFaint,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const _FieldLabel('the photo'),
-                      const SizedBox(height: 8),
-                      _buildPhotoPicker(),
-                      const SizedBox(height: 22),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text('cancel'),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: PillButton(
-                              onPressed: _save,
-                              label: 'save',
-                              icon: Icons.favorite,
-                              height: 50,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              top: -11,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: TapeStrip(
-                  color: AppColors.butter,
-                  width: 96,
-                  height: 24,
-                  angle: -3,
+              Positioned(
+                top: -11,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: TapeStrip(
+                    color: AppColors.butter,
+                    width: 96,
+                    height: 24,
+                    angle: -3,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -36,7 +36,7 @@ class AppLayout {
 
   static int gridColumns(double width) {
     if (width >= 1100) return 3;
-    if (width >= 700) return 2;
+    if (width >= 600) return 2;
     return 1;
   }
 }

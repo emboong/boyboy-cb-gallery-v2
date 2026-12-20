@@ -24,9 +24,10 @@ class LandingPage extends StatelessWidget {
     final items = ctrl.items;
     final width = AppLayout.screenWidth(context);
     final wide = width >= 900;
+    final sidePadding = AppLayout.sidePadding(context);
     final collageHeight = wide
         ? (MediaQuery.sizeOf(context).height * 0.66).clamp(420.0, 600.0)
-        : 330.0;
+        : ((width - sidePadding * 2) * 0.78).clamp(300.0, 520.0);
 
     final textColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +76,7 @@ class LandingPage extends StatelessWidget {
                       ),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: AppLayout.sidePadding(context),
+                          horizontal: sidePadding,
                           vertical: wide ? 40 : 28,
                         ),
                         child: wide
@@ -136,11 +137,12 @@ class _StatsRow extends StatelessWidget {
           ' · since ${monthYear(oldest.createdAt)}';
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 7,
+      runSpacing: 2,
       children: [
         const Icon(Icons.favorite, size: 13, color: AppColors.blushDeep),
-        const SizedBox(width: 7),
         Text(
           label,
           style: GoogleFonts.quicksand(
@@ -160,11 +162,12 @@ class _FooterNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      runSpacing: 2,
       children: [
         const HeartDoodle(size: 16, color: AppColors.blushDeep),
-        const SizedBox(width: 8),
         Text(
           'made with love, just for us',
           style: GoogleFonts.caveat(
