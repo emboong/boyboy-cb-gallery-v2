@@ -61,8 +61,7 @@ class GalleryController extends ChangeNotifier {
       _items
         ..clear()
         ..addAll(res.documents.map((d) {
-          final fileId =
-              d.data['image'] as String; // Changed from 'imageId' to 'image'
+          final fileId = d.data['image'] as String? ?? '';
           debugPrint('Processing document with fileId: $fileId');
 
           final url = AppwriteConfig.bucketIsPublic
@@ -71,15 +70,16 @@ class GalleryController extends ChangeNotifier {
 
           debugPrint('Generated image URL: $url');
 
-          final createdIso = d.$createdAt; // String
-          final created = DateTime.tryParse(d.data['date'] as String? ?? '') ??
-              DateTime.tryParse(createdIso) ??
-              DateTime.now();
+          // Prefer Appwrite's $createdAt (true UTC) over the legacy `date`
+          // attribute, which stored local wall-clock time as UTC and would
+          // shift displayed times by the local timezone offset.
+          final created =
+              DateTime.tryParse(d.$createdAt)?.toLocal() ?? DateTime.now();
 
           return GalleryItem(
             id: d.$id, // This is the document ID from Appwrite
             imageUrl: url,
-            message: (d.data['message'] ?? '') as String,
+            message: d.data['message'] as String? ?? '',
             createdAt: created,
           );
         }));
@@ -162,8 +162,7 @@ class GalleryController extends ChangeNotifier {
           'message': message,
           'image':
               file.$id, // Changed from 'imageId' to 'image' to match schema
-          'date': DateTime.now()
-              .toIso8601String(), // Changed from 'createdAt' to 'date' to match schema
+          'date': DateTime.now().toUtc().toIso8601String(),
         },
       );
       debugPrint('Document created successfully: ${document.$id}');

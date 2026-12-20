@@ -1,12 +1,12 @@
 {
-    "name": "boyboy_cb_gallery_v2",
-    "short_name": "boyboy_cb_gallery_v2",
+    "name": "Boyboy & CB — Joyful Moments",
+    "short_name": "Boyboy & CB",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FFF5F8",
+    "theme_color": "#FF8FAB",
+    "description": "A little gallery of Boyboy & CB's joyful moments.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

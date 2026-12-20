@@ -76,6 +76,7 @@ class _AddNoteSheetState extends State<_AddNoteSheet> {
     final viewInsets = MediaQuery.of(context).viewInsets;
 
     return Center(
+      heightFactor: 1,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Container(
@@ -175,7 +176,7 @@ class _AddNoteSheetState extends State<_AddNoteSheet> {
                             _imageBytes != null
                                 ? 'Image selected (${_imageBytes!.length} bytes)'
                                 : _imageFile != null
-                                    ? 'Image selected (${_imageFile!.path.split('\\').last})'
+                                    ? 'Image selected (${_filename ?? _imageFile!.uri.pathSegments.last})'
                                     : 'Choose an image…',
                             style: const TextStyle(
                               color: AppColors.ink,

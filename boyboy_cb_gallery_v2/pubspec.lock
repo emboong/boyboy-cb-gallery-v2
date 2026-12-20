@@ -122,7 +122,7 @@ packages:
     source: hosted
     version: "2.1.4"
   file:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: file
       sha256: a3b4f84adafef897088c160faf7dfffb7696046cb13ae90b508c2cbc95d3b8d4
@@ -217,7 +217,7 @@ packages:
     source: hosted
     version: "6.3.3"
   http:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: http
       sha256: bb2ce4590bc2667c96f318d68cac1b5a7987ec819351d32b1c987239a815e007

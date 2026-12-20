@@ -32,6 +32,9 @@ migrate_working_dir/
 /build/
 lib/build/
 
+# Node dependencies (not used by the Flutter app)
+node_modules/
+
 # Symbolication related
 app.*.symbols
 
